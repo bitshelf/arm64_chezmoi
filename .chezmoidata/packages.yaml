@@ -1,0 +1,9 @@
+# System packages managed by chezmoi
+# Edit this file to add/remove packages, then run: chezmoi apply
+
+apt:
+  - ser2net
+
+github_releases:
+  - repo: bitshelf/serial-relay
+    deb_pattern: serial-relay-static_{version}_{arch}.deb
