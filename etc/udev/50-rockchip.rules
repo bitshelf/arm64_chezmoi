@@ -1,0 +1,14 @@
+# Rockchip USB devices — allow user access without sudo
+# Used by upgrade_tool for firmware flashing
+#
+# Common modes:
+#   0x330c — Maskrom
+#   0x330d — Loader  
+#   0x330a, 0x330b — RK35xx
+#   0x320a, 0x320b — RK33xx
+#   0x310b, 0x310c — RK32xx
+#   0x300a, 0x300b — RK30xx
+SUBSYSTEM=="usb", ATTR{idVendor}=="2207", MODE="0666"
+
+# Also match as a generic USB device (some kernel versions expose differently)
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="2207", MODE="0666"

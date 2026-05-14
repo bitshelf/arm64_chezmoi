@@ -8,13 +8,13 @@ export PACKAGES_YAML="{{ .chezmoi.sourceDir }}/.chezmoidata/packages.yaml"
 echo "=== apt packages ==="
 python3 -c "
 import yaml
-with open('${PACKAGES_YAML}') as f:
+with open() as f:
     data = yaml.safe_load(f)
-for pkg in data.get('apt', []):
+for pkg in data.get(apt, []):
     print(pkg)
 " | while read -r pkg; do
   [ -z "$pkg" ] && continue
-  if dpkg -l "$pkg" 2>/dev/null | grep -q '^ii'; then
+  if dpkg -l "$pkg" 2>/dev/null | grep -q ^ii; then
     echo "  $pkg: already installed"
   else
     echo "  $pkg: installing..."
@@ -23,64 +23,69 @@ for pkg in data.get('apt', []):
   fi
 done
 
-# ── Deploy /etc/ser2net.yaml ──
+# ── Deploy system config files ──
+echo "=== config files ==="
+
+sudo mkdir -p /etc/udev/rules.d
+sudo cp "{{ .chezmoi.sourceDir }}/etc/udev/50-rockchip.rules" /etc/udev/rules.d/50-rockchip.rules
+sudo udevadm control --reload-rules 2>/dev/null || true
+sudo udevadm trigger 2>/dev/null || true
+echo "  udev: 50-rockchip.rules deployed"
+
 sudo mkdir -p /etc
 sudo cp "{{ .chezmoi.sourceDir }}/etc/ser2net/ser2net.yaml" /etc/ser2net.yaml
-echo "ser2net config deployed"
+echo "  ser2net: config deployed"
 
 # ── Install GitHub release packages ──
 echo "=== github releases ==="
 python3 << 'PYEOF'
 import yaml, subprocess, urllib.request, json, os, sys
 
-yaml_path = os.environ['PACKAGES_YAML']
+yaml_path = os.environ[PACKAGES_YAML]
 with open(yaml_path) as f:
     data = yaml.safe_load(f)
 
-for rel in data.get('github_releases', []):
-    repo = rel['repo']
-    pattern = rel['deb_pattern']
+for rel in data.get(github_releases, []):
+    repo = rel[repo]
+    pattern = rel[deb_pattern]
 
-    # Get latest tag from GitHub API
     try:
-        url = f'https://api.github.com/repos/{repo}/releases/latest'
+        url = fhttps://api.github.com/repos/{repo}/releases/latest
         req = urllib.request.Request(url)
         with urllib.request.urlopen(req) as resp:
             latest = json.loads(resp.read())
-        tag = latest['tag_name']
+        tag = latest[tag_name]
     except Exception:
-        # Fallback: git ls-remote
         result = subprocess.run(
-            ['git', 'ls-remote', '--tags', '--sort=-version:refname',
-             f'https://github.com/{repo}.git'],
+            [git, ls-remote, --tags, --sort=-version:refname,
+             fhttps://github.com/{repo}.git],
             capture_output=True, text=True, timeout=15)
-        tag = ''
-        for line in result.stdout.strip().split('\n'):
-            parts = line.split('/')
-            if parts[-1].startswith('v'):
+        tag = 
+        for line in result.stdout.strip().split(n):
+            parts = line.split(/)
+            if parts[-1].startswith(v):
                 tag = parts[-1]
                 break
 
     if not tag:
-        print(f'WARNING: could not determine latest tag for {repo}', file=sys.stderr)
+        print(fWARNING: could not determine latest tag for {repo}, file=sys.stderr)
         continue
 
-    version = tag.lstrip('v')
-    arch = subprocess.run(['dpkg', '--print-architecture'], capture_output=True, text=True).stdout.strip()
+    version = tag.lstrip(v)
+    arch = subprocess.run([dpkg, --print-architecture], capture_output=True, text=True).stdout.strip()
     deb = pattern.format(version=version, arch=arch)
-    download_url = f'https://github.com/{repo}/releases/download/{tag}/{deb}'
+    download_url = fhttps://github.com/{repo}/releases/download/{tag}/{deb}
 
-    # Check if this version is already installed
-    pkg_name = deb.split('_')[0]
-    result = subprocess.run(['dpkg', '-l', pkg_name], capture_output=True, text=True)
-    if f'ii  {pkg_name}' in result.stdout and version in result.stdout:
-        print(f'  {pkg_name} {version}: already installed')
+    pkg_name = deb.split(_)[0]
+    result = subprocess.run([dpkg, -l, pkg_name], capture_output=True, text=True)
+    if fii {pkg_name} in result.stdout and version in result.stdout:
+        print(f {pkg_name} {version}: already installed)
         continue
 
-    print(f'  {pkg_name}: downloading {deb} ...')
-    tmp = f'/tmp/{pkg_name}.XXXXXX.deb'
-    subprocess.run(['curl', '-sSL', '-o', tmp, download_url], check=True)
-    subprocess.run(['sudo', 'apt', 'install', '-y', tmp], check=True)
+    print(f {pkg_name}: downloading {deb} ...)
+    tmp = f/tmp/{pkg_name}.XXXXXX.deb
+    subprocess.run([curl, -sSL, -o, tmp, download_url], check=True)
+    subprocess.run([sudo, apt, install, -y, tmp], check=True)
     os.unlink(tmp)
-    print(f'  {pkg_name} {version}: installed')
+    print(f {pkg_name} {version}: installed)
 PYEOF
