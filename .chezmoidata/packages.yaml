@@ -3,6 +3,7 @@
 
 apt:
   - ser2net
+  - tio
 
 github_releases:
   - repo: bitshelf/serial-relay
