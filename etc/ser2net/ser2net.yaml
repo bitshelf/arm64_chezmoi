@@ -1,14 +1,10 @@
 %YAML 1.1
 ---
-# This is a ser2net configuration file, tailored to be rather
-# simple.
+# ser2net configuration for Rockchip target debug
+# Uses udev-backed stable symlinks (see /etc/udev/rules.d/99-rockchip-serial.rules)
 #
-# Find detailed documentation in ser2net.yaml(5)
-# A fully featured configuration file is in
-# /usr/share/doc/ser2net/examples/ser2net.yaml.gz
-# 
-# If you find your configuration more useful than this very simple
-# one, please submit it as a bugreport
+# /dev/ttyTARGET  -> serial console (USB port 1.1.2)
+# /dev/ttyRELAY   -> serial relay  (USB port 1.1.1)
 
 define: &banner \r\nser2net port \p device \d [\B] (Debian GNU/Linux)\r\n\r\n
 
@@ -20,7 +16,7 @@ connection: &con0096
       kickolduser: true
       telnet-brk-on-sync: true
     connector: serialdev,
-              /dev/ttyUSB0,
+              /dev/ttyTARGET,
               115200n81,local
 
 connection: &con1096
@@ -31,5 +27,5 @@ connection: &con1096
       kickolduser: true
       telnet-brk-on-sync: true
     connector: serialdev,
-              /dev/ttyACM1,
+              /dev/ttyRELAY,
               115200n81,local

@@ -1,0 +1,17 @@
+# Rockchip target debug: stable serial device names via USB physical port
+#
+# How to find ID_PATH for a device:
+#   udevadm info --name=/dev/ttyUSB0 --query=property | grep ID_PATH
+#   or:  udevadm info -n /dev/ttyUSB0 -q property 2>/dev/null | grep ID_PATH=
+#
+# USB port 1.1.2 -> serial console to target
+SUBSYSTEM=="tty", ENV{ID_PATH}=="platform-xhci-hcd.0.auto-usb-0:1.1.2:1.0", SYMLINK+="ttyTARGET"
+# USB port 1.1.1 -> serial relay (ch0=MASKROM, ch1=RESET)
+SUBSYSTEM=="tty", ENV{ID_PATH}=="platform-xhci-hcd.0.auto-usb-0:1.1.1:1.0", SYMLINK+="ttyRELAY"
+
+# Auto-start ser2net when serial devices are plugged in
+ACTION=="add", SUBSYSTEM=="tty", ENV{ID_PATH}=="platform-xhci-hcd.0.auto-usb-0:1.1.2:1.0", RUN+="/bin/systemctl start ser2net.service"
+ACTION=="add", SUBSYSTEM=="tty", ENV{ID_PATH}=="platform-xhci-hcd.0.auto-usb-0:1.1.1:1.0", RUN+="/bin/systemctl start ser2net.service"
+# Stop ser2net when serial devices are unplugged (avoid stuck file handles)
+ACTION=="remove", SUBSYSTEM=="tty", ENV{ID_PATH}=="platform-xhci-hcd.0.auto-usb-0:1.1.2:1.0", RUN+="/bin/systemctl kill -s SIGKILL ser2net.service"
+ACTION=="remove", SUBSYSTEM=="tty", ENV{ID_PATH}=="platform-xhci-hcd.0.auto-usb-0:1.1.1:1.0", RUN+="/bin/systemctl kill -s SIGKILL ser2net.service"

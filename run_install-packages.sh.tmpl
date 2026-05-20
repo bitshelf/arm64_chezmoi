@@ -28,6 +28,8 @@ echo "=== config files ==="
 
 sudo mkdir -p /etc/udev/rules.d
 sudo cp "{{ .chezmoi.sourceDir }}/etc/udev/50-rockchip.rules" /etc/udev/rules.d/50-rockchip.rules
+sudo cp "{{ .chezmoi.sourceDir }}/etc/udev/rules.d/99-rockchip-serial.rules" /etc/udev/rules.d/99-rockchip-serial.rules
+echo "  udev: 99-rockchip-serial.rules deployed"
 sudo udevadm control --reload-rules 2>/dev/null || true
 sudo udevadm trigger 2>/dev/null || true
 echo "  udev: 50-rockchip.rules deployed"
